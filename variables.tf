@@ -103,6 +103,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.virtual_network_gateway_nat_rules : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.virtual_network_gateway_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_network_gateway_nat_rules : (
         alltrue([for item in v.external_mapping : (item.port_range == null || (length(item.port_range) > 0))])
       )
     ])
@@ -122,7 +130,7 @@ EOT
         v.mode == null || (contains(["EgressSnat", "IngressSnat"], v.mode))
       )
     ])
-    error_message = "must be one of: EgressSnat, IngressSnat"
+    error_message = "must be one of: \"EgressSnat\", \"IngressSnat\""
   }
   validation {
     condition = alltrue([
@@ -130,8 +138,8 @@ EOT
         v.type == null || (contains(["Dynamic", "Static"], v.type))
       )
     ])
-    error_message = "must be one of: Dynamic, Static"
+    error_message = "must be one of: \"Dynamic\", \"Static\""
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
